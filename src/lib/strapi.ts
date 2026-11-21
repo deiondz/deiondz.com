@@ -50,7 +50,7 @@ async function fetchPublishedArticles(): Promise<Article[]> {
 		url.searchParams.set("populate[categories]", "true");
 		url.searchParams.set("pagination[pageSize]", "100");
 		url.searchParams.set("pagination[page]", String(page));
-		url.searchParams.set("sort[0]", "publishedAt:desc");
+		url.searchParams.set("sort[0]", "createdAt:desc");
 		url.searchParams.set("sort[1]", "slug:asc");
 		const response = await fetch(url, {
 			headers: { Authorization: `Bearer ${token}` },

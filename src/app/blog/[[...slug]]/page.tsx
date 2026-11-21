@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 			description: article.excerpt,
 			type: "article",
 			url: articleUrl(article.slug),
-			publishedTime: article.publishedAt,
+			publishedTime: article.createdAt,
 			modifiedTime: article.updatedAt,
 			authors: ["Deion D'Souza"],
 			images,
@@ -94,7 +94,7 @@ export default async function BlogPage({ params }: Props) {
 				plainText: _plainText,
 				updatedAt: _updatedAt,
 				...article
-			}) => ({ ...article, dateLabel: formatDate(article.publishedAt) }),
+			}) => ({ ...article, dateLabel: formatDate(article.createdAt) }),
 		);
 		return (
 			<>
@@ -129,7 +129,7 @@ export default async function BlogPage({ params }: Props) {
 		"@type": "BlogPosting",
 		headline: article.title,
 		description: article.excerpt,
-		datePublished: article.publishedAt,
+		datePublished: article.createdAt,
 		dateModified: article.updatedAt,
 		mainEntityOfPage: articleUrl(article.slug),
 		author: {
@@ -164,8 +164,8 @@ export default async function BlogPage({ params }: Props) {
 					)}
 					<h1>{article.title}</h1>
 					<div className="blog-meta">
-						<time dateTime={article.publishedAt}>
-							{formatDate(article.publishedAt)}
+						<time dateTime={article.createdAt}>
+							{formatDate(article.createdAt)}
 						</time>
 						<span aria-hidden="true">·</span>
 						<span>{article.readingMinutes} min read</span>

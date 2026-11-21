@@ -8,6 +8,7 @@ export type Article = {
 	slug: string;
 	excerpt: string;
 	content: BlocksContent;
+	createdAt: string;
 	publishedAt: string;
 	updatedAt: string;
 	coverImage: {

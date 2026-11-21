@@ -19,7 +19,7 @@ export async function GET() {
 	const items = articles
 		.map(
 			(article) =>
-				`<item><title>${escapeXml(article.title)}</title><link>${articleUrl(article.slug)}</link><guid isPermaLink="true">${articleUrl(article.slug)}</guid><description>${escapeXml(article.excerpt)}</description><pubDate>${new Date(article.publishedAt).toUTCString()}</pubDate>${article.categories.map((category) => `<category>${escapeXml(category.name)}</category>`).join("")}</item>`,
+				`<item><title>${escapeXml(article.title)}</title><link>${articleUrl(article.slug)}</link><guid isPermaLink="true">${articleUrl(article.slug)}</guid><description>${escapeXml(article.excerpt)}</description><pubDate>${new Date(article.createdAt).toUTCString()}</pubDate>${article.categories.map((category) => `<category>${escapeXml(category.name)}</category>`).join("")}</item>`,
 		)
 		.join("");
 	return new Response(

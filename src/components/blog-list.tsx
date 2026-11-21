@@ -16,7 +16,7 @@ type ListedArticle = Pick<
 	| "excerpt"
 	| "categories"
 	| "coverImage"
-	| "publishedAt"
+	| "createdAt"
 	| "readingMinutes"
 > & { dateLabel: string };
 const pageSize = 10;
@@ -134,7 +134,7 @@ export function BlogList({ articles }: { articles: ListedArticle[] }) {
 						>
 							<div className="blog-card-copy">
 								<div className="blog-meta">
-									<time dateTime={article.publishedAt}>{article.dateLabel}</time>
+									<time dateTime={article.createdAt}>{article.dateLabel}</time>
 									<span aria-hidden="true">·</span>
 									<span>{article.readingMinutes} min read</span>
 								</div>

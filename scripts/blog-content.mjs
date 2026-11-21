@@ -17,6 +17,7 @@ const article = z.object({
 	slug,
 	excerpt: z.string().nullable().optional(),
 	content: z.array(z.object({ type: z.string() }).passthrough()),
+	createdAt: date.optional(),
 	publishedAt: date,
 	updatedAt: date,
 	coverImage: media.nullable().optional(),
@@ -91,6 +92,8 @@ export function normalizeArticles(items, base) {
 				throw new Error("Invalid cover image URL.");
 			return {
 				...parsed,
+				// Strapi resets publishedAt on every re-publish; createdAt stays fixed.
+				createdAt: parsed.createdAt || parsed.publishedAt,
 				excerpt:
 					parsed.excerpt?.trim() ||
 					`${plainText.slice(0, 180)}${plainText.length > 180 ? "…" : ""}`,
@@ -108,7 +111,7 @@ export function normalizeArticles(items, base) {
 		})
 		.sort(
 			(a, b) =>
-				Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
+				Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
 				a.slug.localeCompare(b.slug),
 		);
 }

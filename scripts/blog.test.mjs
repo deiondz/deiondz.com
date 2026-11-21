@@ -175,3 +175,28 @@ test("sync paginates and skips unchanged scheduled deployments", async (context)
 		rmSync(directory, { recursive: true, force: true });
 	}
 });
+
+test("articles are ordered by creation date, not by re-publish date", () => {
+	const posts = normalizeArticles(
+		[
+			{
+				...fixture,
+				slug: "older-but-republished",
+				createdAt: "2026-10-01T00:00:00.000Z",
+				publishedAt: "2026-11-21T00:00:00.000Z",
+			},
+			{
+				...fixture,
+				slug: "newer",
+				createdAt: "2026-11-15T00:00:00.000Z",
+				publishedAt: "2026-11-15T00:00:00.000Z",
+			},
+		],
+		base,
+	);
+	assert.deepEqual(
+		posts.map((post) => post.slug),
+		["newer", "older-but-republished"],
+	);
+	assert.equal(posts[1].createdAt, "2026-10-01T00:00:00.000Z");
+});

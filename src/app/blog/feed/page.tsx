@@ -52,8 +52,8 @@ export default async function FeedPage() {
 							<article className="blog-card" key={article.slug}>
 								<div className="blog-card-copy">
 									<div className="blog-meta">
-										<time dateTime={article.publishedAt}>
-											{formatDate(article.publishedAt)}
+										<time dateTime={article.createdAt}>
+											{formatDate(article.createdAt)}
 										</time>
 									</div>
 									<h3>
