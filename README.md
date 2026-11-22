@@ -136,45 +136,15 @@ the commit saved locally; resolve the error and run `git push` again. Detached H
 commits stay local. To disable automatic push in this clone:
 `git config --local --unset core.hooksPath`.
 
-Every pushed branch and pull request to `main` runs linting, a production build,
-and TypeScript checks. Successful pushes to `main` deploy automatically.
-Feature branches deploy only after merging into `main`.
-
-Follow runs at https://github.com/deiondz/deiondz.com/actions.
-You can re-run a failed job or dispatch the workflow on `main` to redeploy.
-Older commits are skipped when they no longer match GitHub's `main` branch.
+There is no CI or automatic deployment. Run the checks below locally before pushing.
 
 ## Deployment
 
-GitHub builds the site and uploads the exact tested artifact over SSH.
-The server stores it under `/var/www/deiondz.com/releases/<sha>-<run>-<attempt>`
-and atomically switches the `current` symlink, then restarts `portfolio.service`.
-Nginx proxies requests to localhost port 3001. The receiver checks the origin homepage, blog, RSS, JavaScript, CSS, and
-release marker; a failed origin health check restores the previous release.
-GitHub then verifies https://deiondz.com/deployment.json against the deployed commit.
-A public verification failure marks the run failed; origin rollback is handled
-by the receiver, and earlier releases remain available for manual recovery.
-
-The `portfolio-deploy` account can restart or stop only `portfolio.service` via sudo. Its SSH key only runs
-the restricted artifact receiver and cannot open a shell or forward ports.
-GitHub verifies the pinned server host key. Deployment credentials are stored
-as repository Actions secrets, never in the source tree.
-
-Configured repository secrets:
-
-- `PORTFOLIO_DEPLOY_KEY`: dedicated SSH private key.
-- `PORTFOLIO_KNOWN_HOSTS`: verified server Ed25519 host key.
-
-Configured repository variables:
-
-- `PORTFOLIO_HOST`, `PORTFOLIO_PORT`, `PORTFOLIO_USER`.
-
-The receiver source is `scripts/deploy/receive.py`; its root-owned installed copy
-is `/usr/local/lib/deiondz-deploy/receive.py` on `deion`. Receiver changes require
-an administrator to reinstall that file. `scripts/deploy/bootstrap.sh` installs
-the receiver and dedicated public key when run as root with those two file paths.
-Only deploy jobs on `main` receive deployment secrets; builds use a test CMS.
-Production jobs are serialized and finish before the next deployment starts.
+Deployment is manual. Build locally (`npm run build`), package the standalone
+server with `public` and `.next/static` copied into `.next/standalone`, then on
+the server extract it into `/var/www/deiondz.com/releases/<release-name>`
+owned by `portfolio-deploy`, atomically switch the `current` symlink and restart
+`portfolio.service`. Nginx proxies requests to localhost port 3001.
 
 To roll back, use your administrator SSH access and atomically activate a retained release:
 
@@ -200,9 +170,6 @@ npm run lint
 npm run build
 npm run typecheck
 ```
-
-On Linux, `python3 scripts/deploy/test_receive.py` tests the receiver's artifact
-validation, restricted command handling, and rollback in a temporary directory.
 
 `npm run check` also checks formatting across the repository. Existing formatting
 differences in supplied assets and configuration are separate from the CI source lint gate.

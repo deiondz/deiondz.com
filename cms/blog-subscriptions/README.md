@@ -23,7 +23,7 @@ The homepage and RSS feed are unchanged.
    `/etc/portfolio.env` and set `STRAPI_INTERNAL_URL=http://127.0.0.1:1337` there.
    Keep the existing read token separate and unchanged.
 5. Rebuild Strapi using its Node runtime and existing package manager. Restart
-   `strapi.service`. Deploy Next.js through the existing portfolio workflow.
+   `strapi.service`. Deploy Next.js manually as described in the root README.
 6. Install `scripts/deploy/cloudflare-real-ip.conf` as
    `/etc/nginx/snippets/deiondz-real-ip.conf` and `scripts/deploy/proxy.conf`
    in its existing Nginx snippet location. Run `nginx -t` and reload Nginx.
