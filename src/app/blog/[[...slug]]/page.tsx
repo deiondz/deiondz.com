@@ -6,15 +6,27 @@ import { notFound } from "next/navigation";
 import { ArticleBody } from "~/components/article-body";
 import { ArticleReactions } from "~/components/article-reactions";
 import { ArticleReadingProgress } from "~/components/article-reading-progress";
+import { BlogCard, type ListedArticle } from "~/components/blog-card";
 import { BlogList } from "~/components/blog-list";
 import { BlogSubscription } from "~/components/blog-subscription";
 import { ShareArticle } from "~/components/share-article";
 import Image from "~/components/site-image";
 import { Badge } from "~/components/ui/badge";
-import { articleUrl, formatDate } from "~/lib/blog";
+import { type Article, articleUrl, formatDate } from "~/lib/blog";
 import { getBlogPageArticles } from "~/lib/blog-preview";
 
 type Props = { params: Promise<{ slug?: string[] }> };
+const morePostsCount = 3;
+
+function toListed({
+	content: _content,
+	plainText: _plainText,
+	updatedAt: _updatedAt,
+	publishedAt: _publishedAt,
+	...article
+}: Article): ListedArticle {
+	return { ...article, dateLabel: formatDate(article.createdAt) };
+}
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -88,14 +100,7 @@ export default async function BlogPage({ params }: Props) {
 	const preview = (await draftMode()).isEnabled;
 	const articles = await getBlogPageArticles();
 	if (!slug?.length) {
-		const listed = articles.map(
-			({
-				content: _content,
-				plainText: _plainText,
-				updatedAt: _updatedAt,
-				...article
-			}) => ({ ...article, dateLabel: formatDate(article.createdAt) }),
-		);
+		const listed = articles.map(toListed);
 		return (
 			<>
 				<header className="blog-heading profile-header">
@@ -124,6 +129,11 @@ export default async function BlogPage({ params }: Props) {
 	}
 	const article = articles.find((item) => item.slug === slug[0]);
 	if (slug.length !== 1 || !article) notFound();
+	// Articles are already sorted newest first by creation date.
+	const morePosts = articles
+		.filter((item) => item.slug !== article.slug)
+		.slice(0, morePostsCount)
+		.map(toListed);
 	const structuredData = {
 		"@context": "https://schema.org",
 		"@type": "BlogPosting",
@@ -195,6 +205,21 @@ export default async function BlogPage({ params }: Props) {
 				{!preview && <BlogSubscription />}
 				{!preview && <ArticleReactions slug={article.slug} />}
 			</article>
+			{morePosts.length > 0 && (
+				<section aria-labelledby="more-posts-heading" className="more-posts">
+					<div className="more-posts-heading">
+						<h2 id="more-posts-heading">More posts</h2>
+						<Link data-cuelume-navigate="" href="/blog/">
+							View all
+						</Link>
+					</div>
+					<div className="blog-list">
+						{morePosts.map((item) => (
+							<BlogCard article={item} key={item.slug} />
+						))}
+					</div>
+				</section>
+			)}
 		</>
 	);
 }
