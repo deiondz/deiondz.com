@@ -24,7 +24,13 @@ export const metadata: Metadata = {
 		canonical: "/",
 		types: { "application/rss+xml": "/blog/feed.xml" },
 	},
-	icons: [{ rel: "icon", url: "/favicon.svg" }],
+	icons: {
+		icon: [
+			{ url: "/favicon.svg", type: "image/svg+xml" },
+			{ url: "/favicon-32.png", type: "image/png", sizes: "32x32" },
+		],
+		apple: [{ url: "/apple-touch-icon.png", sizes: "176x176" }],
+	},
 	openGraph: {
 		type: "website",
 		url: "/",
